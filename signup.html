@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signup | AI Job Recommender</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        background: linear-gradient(120deg, #eef0f9, #ffffff);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .signup-container {
+        width: 100%;
+        max-width: 420px;
+        padding: 2rem;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(75, 72, 236, 0.1);
+      }
+
+      .signup-box h2 {
+        text-align: center;
+        color: #4b48ec;
+        margin-bottom: 0.5rem;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #555;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+      }
+
+      .input-group {
+        margin-bottom: 1.2rem;
+      }
+
+      .input-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 500;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border 0.3s;
+      }
+
+      .input-group input:focus {
+        border-color: #4b48ec;
+        outline: none;
+      }
+
+      .error-message {
+        font-size: 0.85rem;
+        color: red;
+        margin-top: 0.3rem;
+        display: none;
+      }
+
+      .signup-btn {
+        width: 100%;
+        padding: 0.9rem;
+        background: #4b48ec;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.3s ease;
+      }
+
+      .signup-btn:hover {
+        background: #3734c5;
+      }
+
+      .login-link {
+        text-align: center;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+      }
+
+      .login-link a {
+        color: #4b48ec;
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      @media (max-width: 480px) {
+        .signup-container {
+          margin: 0 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="signup-container">
+      <div class="signup-box">
+        <h2>Create Account 👤</h2>
+        <p class="subtitle">Join AI Job Recommender today</p>
+        <form id="signupForm">
+          <div class="input-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" required />
+          </div>
+          <div class="input-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" required />
+          </div>
+          <div class="input-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required />
+          </div>
+          <div class="input-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" required />
+            <div id="passwordError" class="error-message">Passwords do not match</div>
+          </div>
+          <button type="submit" class="signup-btn">Sign Up</button>
+          <p class="login-link">
+            Already have an account? <a href="login.html">Login</a>
+          </p>
+        </form>
+      </div>
+
+      <script>
+        const passwordInput = document.getElementById("password");
+        const confirmPasswordInput = document.getElementById("confirmPassword");
+        const errorMessage = document.getElementById("passwordError");
+
+        confirmPasswordInput.addEventListener("input", () => {
+          if (confirmPasswordInput.value !== passwordInput.value) {
+            errorMessage.style.display = "block";
+          } else {
+            errorMessage.style.display = "none";
+          }
+        });
+
+        document.getElementById("signupForm").addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const name = document.getElementById("name").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const password = passwordInput.value;
+          const confirmPassword = confirmPasswordInput.value;
+
+          if (password !== confirmPassword) {
+            errorMessage.style.display = "block";
+            return;
+          }
+
+          try {
+            const res = await fetch("http://localhost:5000/api/auth/signup", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ name, email, password }),
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+              alert("Account created successfully!");
+              window.location.href = "login.html";
+            } else {
+              alert(data.message || "Signup failed.");
+            }
+          } catch (err) {
+            alert("Server not responding. Please try again later.");
+            console.error(err);
+          }
+        });
+      </script>
+    </div>
+  </body>
+</html>
